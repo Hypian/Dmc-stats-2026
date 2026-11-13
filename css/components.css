@@ -4,18 +4,40 @@
    and executive alert cards in Dream Red & White theme.
    ========================================================================== */
 
-/* Top Filter Toolbar */
-.filter-toolbar {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+/* Top Filter Toolbar — glass control bar that stays in reach while scrolling */
+.filter-toolbar,
+.global-filter-toolbar {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-md);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--glass-shadow);
+  transition: box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+
+@media (min-width: 993px) {
+  .filter-toolbar,
+  .global-filter-toolbar {
+    position: sticky;
+    top: calc(var(--header-height) + 10px);
+    z-index: 50;
+  }
+  .filter-toolbar.is-stuck,
+  .global-filter-toolbar.is-stuck {
+    background-color: var(--glass-bg-strong);
+    box-shadow: 0 12px 32px rgba(78, 64, 60, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  [data-theme="dark"] .filter-toolbar.is-stuck,
+  [data-theme="dark"] .global-filter-toolbar.is-stuck {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
 }
 
 .filter-group {
@@ -55,7 +77,10 @@
   color: var(--text-secondary);
   border-radius: 4px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              transform var(--dur-instant) var(--ease-out);
 }
 
 .preset-pill:hover {
@@ -145,21 +170,32 @@
   padding: 12px 16px;
   border-radius: var(--radius-md);
   font-size: 0.875rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: opacity var(--dur-base) var(--ease-in), transform var(--dur-base) var(--ease-in);
+}
+
+.alert-card.is-dismissing {
+  opacity: 0;
+  transform: translateX(12px);
 }
 
 .alert-warning {
   border-left: 4px solid var(--primary);
-  background-color: var(--primary-tint);
+  background-image: linear-gradient(90deg, var(--primary-tint), transparent 70%);
 }
 .alert-warning i { color: var(--primary); }
 
 .alert-info {
   border-left: 4px solid var(--secondary);
-  background-color: rgba(61, 53, 50, 0.05);
+  background-image: linear-gradient(90deg, rgba(61, 53, 50, 0.06), transparent 70%);
 }
 .alert-info i { color: var(--secondary); }
+[data-theme="dark"] .alert-info { border-left-color: var(--text-secondary); }
+[data-theme="dark"] .alert-info i { color: var(--text-secondary); }
 
 .alert-content {
   display: flex;
@@ -167,13 +203,27 @@
   gap: 10px;
 }
 
+/* Secondary action: present but quiet until the user reaches for it */
 .alert-dismiss {
   background: none;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
   font-size: 1.1rem;
-  padding: 2px 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  opacity: 0.45;
+  transition: opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.alert-card:hover .alert-dismiss,
+.alert-dismiss:focus-visible {
+  opacity: 1;
+}
+
+.alert-dismiss:hover {
+  background-color: var(--primary-tint);
+  color: var(--primary);
 }
 
 /* Executive KPI 4-Column Grid */
@@ -194,12 +244,24 @@
   justify-content: space-between;
   position: relative;
   overflow: hidden;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              opacity var(--dur-base) var(--ease-out),
+              filter var(--dur-base) var(--ease-out);
 }
 
 .kpi-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--card-shadow-hover);
+}
+
+/* Focus staging: hovering one KPI quietly recedes its siblings so the eye
+   lands on a single number. Pointer devices only — never on touch. */
+@media (hover: hover) and (pointer: fine) {
+  .kpi-grid:hover > .kpi-card:not(:hover) {
+    opacity: 0.6;
+    filter: saturate(0.7);
+  }
 }
 
 .kpi-card::before {
@@ -314,7 +376,8 @@
 }
 
 /* Card Container */
-.chart-card {
+.chart-card,
+.table-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -322,6 +385,19 @@
   box-shadow: var(--card-shadow);
   display: flex;
   flex-direction: column;
+  transition: box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+
+.chart-card:hover,
+.table-card:hover {
+  border-color: rgba(232, 74, 45, 0.22);
+  box-shadow: 0 6px 22px rgba(78, 64, 60, 0.08), 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="dark"] .chart-card:hover,
+[data-theme="dark"] .table-card:hover {
+  border-color: rgba(255, 94, 66, 0.25);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
 }
 
 .chart-card-header {
@@ -350,8 +426,10 @@
   gap: var(--space-xs);
 }
 
+/* Secondary action button: ghost by default so it never competes with the data,
+   fills with brand colour only when the user commits to it */
 .btn-chart-action {
-  background: var(--bg-surface-alt);
+  background: transparent;
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
   padding: 5px 10px;
@@ -359,13 +437,29 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-instant) var(--ease-out);
 }
 
 .btn-chart-action:hover {
   background-color: var(--primary);
   color: var(--white);
   border-color: var(--primary);
+}
+
+/* In tables the per-row "Inspect" is a secondary action: revealed on row hover
+   or keyboard focus, always visible on touch screens */
+@media (hover: hover) and (pointer: fine) {
+  .hospital-table tbody .btn-chart-action {
+    opacity: 0.35;
+  }
+  .hospital-table tbody tr:hover .btn-chart-action,
+  .hospital-table tbody tr:focus-within .btn-chart-action {
+    opacity: 1;
+  }
 }
 
 /* Donut Chart Wrapper */
@@ -424,15 +518,34 @@
   background-color: var(--bg-surface-alt);
   border: 1px solid var(--border-color);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              opacity var(--dur-base) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
   min-height: 40px;
   gap: 10px;
 }
 
-.legend-row:hover {
+.legend-row:hover,
+.legend-row:focus-visible {
   background-color: var(--primary-tint);
   border-color: var(--primary);
-  transform: translateY(-1px);
+  transform: translateX(2px);
+}
+
+.legend-row:active {
+  transform: scale(0.98);
+}
+
+/* Focus staging for legends: the hovered department stays bright */
+@media (hover: hover) and (pointer: fine) {
+  .donut-legend-custom:hover .legend-row:not(:hover) {
+    opacity: 0.55;
+  }
+}
+
+.legend-row[aria-disabled="true"] {
+  cursor: default;
 }
 
 .legend-dept {
@@ -530,7 +643,9 @@
 }
 
 .hospital-table th {
-  background-color: var(--bg-surface-alt);
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--text-primary);
   font-weight: 700;
   font-size: 0.78rem;
@@ -549,6 +664,7 @@
   border-bottom: 1px solid var(--border-color);
   color: var(--text-primary);
   font-feature-settings: "tnum";
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .hospital-table tbody tr:nth-child(even) td {
@@ -565,7 +681,9 @@
 
 .hospital-table tfoot td {
   font-weight: 700;
-  background-color: var(--bg-surface-alt);
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-top: 2px solid var(--primary);
   border-bottom: none;
   position: sticky;
@@ -573,22 +691,23 @@
   z-index: 10;
 }
 
-/* Modals */
+/* Modals — frosted glass backdrop + spring-timed dialog entrance */
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(36, 30, 28, 0.65);
-  backdrop-filter: blur(4px);
+  background-color: rgba(36, 30, 28, 0.55);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  backdrop-filter: saturate(140%) blur(10px);
   display: none;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   padding: var(--space-md);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .modal-overlay.show {
@@ -596,36 +715,69 @@
   opacity: 1;
 }
 
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .modal-container {
   background-color: var(--bg-surface);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
   width: 100%;
   max-width: 680px;
-  box-shadow: 0 20px 45px rgba(36, 30, 28, 0.3);
+  box-shadow: 0 24px 60px rgba(36, 30, 28, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   overflow: hidden;
+  animation: modalEnter var(--dur-base) var(--ease-spring);
 }
 
 .modal-header {
   padding: 14px 18px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--glass-edge);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: var(--bg-surface-alt);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .modal-header h3 {
   font-size: 1.1rem;
 }
 
+/* Secondary modal close button — quiet by default, crisp on hover/focus */
 .modal-close-btn {
-  background: none;
-  border: none;
-  font-size: 1.5rem;
+  background: transparent;
+  border: 1px solid transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
   color: var(--text-muted);
   cursor: pointer;
   line-height: 1;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-instant) var(--ease-out);
+}
+
+.modal-close-btn:hover {
+  background-color: var(--primary-tint);
+  color: var(--primary);
+}
+
+.modal-close-btn:active {
+  transform: scale(0.92);
 }
 
 .modal-body {
@@ -642,12 +794,15 @@
   text-align: center;
   background-color: var(--bg-surface-alt);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
 }
 
 .dropzone-box:hover, .dropzone-box.drag-over {
   border-color: var(--primary);
   background-color: var(--primary-tint);
+  transform: translateY(-1px);
 }
 
 .dropzone-icon {
@@ -656,7 +811,7 @@
   margin-bottom: 10px;
 }
 
-/* Toast */
+/* Toast — floating glass pill with snappy entrance & clean exit */
 #toastContainer {
   position: fixed;
   top: 20px;
@@ -668,19 +823,57 @@
   max-width: calc(100vw - 32px);
 }
 
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .dashboard-toast {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-left: 4px solid var(--primary);
   padding: 12px 16px;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: min(300px, calc(100vw - 32px));
   font-size: 0.85rem;
   color: var(--text-primary);
+  animation: toastEnter var(--dur-base) var(--ease-spring);
+  transition: opacity var(--dur-base) var(--ease-in), transform var(--dur-base) var(--ease-in);
+}
+
+.dashboard-toast.fade-out {
+  opacity: 0;
+  transform: translateX(12px);
+}
+
+.toast-close {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  opacity: 0.6;
+  transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.toast-close:hover {
+  opacity: 1;
+  color: var(--primary);
 }
 
 .dashboard-toast.toast-success { border-left-color: var(--success); }

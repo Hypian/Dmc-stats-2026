@@ -575,6 +575,13 @@ const ExcelDataParser = {
           detected.push({ colIndex, monthIndex: cell.getMonth() });
           return;
         }
+        if (typeof cell === 'number' && cell > 40000 && cell < 55000) {
+          const d = new Date(Math.round((cell - 25569) * 86400 * 1000));
+          if (!Number.isNaN(d.getTime())) {
+            detected.push({ colIndex, monthIndex: d.getUTCMonth() });
+            return;
+          }
+        }
 
         const value = String(cell || '').trim().toUpperCase();
         const dateMatch = value.match(/^20\d{2}[-/](0?[1-9]|1[0-2])(?:[-/]\d{1,2})?$/);
@@ -719,18 +726,25 @@ const ExcelDataParser = {
       const svd = Number(row[6]) || 0;
 
       if (del > 0 || live > 0) {
-        let monthName = "M" + (monthlyData.length + 1);
+        let dateObj = null;
         if (row[0] instanceof Date && !isNaN(row[0].getTime())) {
-          monthName = monthNames[row[0].getMonth()] || row[0].toLocaleString('en-US', { month: 'short' });
+          dateObj = row[0];
+        } else if (typeof row[0] === 'number' && row[0] > 40000 && row[0] < 55000) {
+          dateObj = new Date(Math.round((row[0] - 25569) * 86400 * 1000));
+        }
+
+        let monthName = "M" + (monthlyData.length + 1);
+        if (dateObj && !isNaN(dateObj.getTime())) {
+          monthName = monthNames[dateObj.getUTCMonth()] || monthNames[dateObj.getMonth()] || ("M" + (monthlyData.length + 1));
         } else if (typeof row[0] === 'string' && row[0].includes('-')) {
           const parts = row[0].split('-');
           const mIdx = parseInt(parts[1], 10) - 1;
           monthName = monthNames[mIdx] || ("M" + (monthlyData.length + 1));
         }
 
-        const dateStr = row[0] instanceof Date && !isNaN(row[0].getTime())
-          ? row[0].toISOString().slice(0, 10)
-          : String(row[0]).substring(0, 10);
+        const dateStr = dateObj && !isNaN(dateObj.getTime())
+          ? dateObj.toISOString().slice(0, 10)
+          : String(row[0] || '').substring(0, 10);
 
         monthlyData.push({
           month: monthName,
@@ -814,18 +828,25 @@ const ExcelDataParser = {
 
       const count = Number(row[1]) || 0;
       if (count > 0) {
-        let mName = "Month";
+        let dateObj = null;
         if (row[0] instanceof Date && !isNaN(row[0].getTime())) {
-          mName = monthNames[row[0].getMonth()] || row[0].toLocaleString('en-US', { month: 'short' });
+          dateObj = row[0];
+        } else if (typeof row[0] === 'number' && row[0] > 40000 && row[0] < 55000) {
+          dateObj = new Date(Math.round((row[0] - 25569) * 86400 * 1000));
+        }
+
+        let mName = "Month";
+        if (dateObj && !isNaN(dateObj.getTime())) {
+          mName = monthNames[dateObj.getUTCMonth()] || monthNames[dateObj.getMonth()] || "Month";
         } else if (typeof row[0] === 'string' && row[0].includes('-')) {
           const parts = row[0].split('-');
           const mIdx = parseInt(parts[1], 10) - 1;
           mName = monthNames[mIdx] || "Month";
         }
 
-        const dateStr = row[0] instanceof Date && !isNaN(row[0].getTime())
-          ? row[0].toISOString().slice(0, 10)
-          : String(row[0]).substring(0, 10);
+        const dateStr = dateObj && !isNaN(dateObj.getTime())
+          ? dateObj.toISOString().slice(0, 10)
+          : String(row[0] || '').substring(0, 10);
 
         let dept = row[3] ? String(row[3]).trim() : "General";
         if (dept.toLowerCase().includes('internal')) dept = 'Internal Medicine';

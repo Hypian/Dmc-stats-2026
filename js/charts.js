@@ -855,11 +855,24 @@ const HospitalCharts = {
         </div>
       `;
 
-      if (type !== 'insurer') item.addEventListener('click', () => {
-        if (typeof window.showDepartmentDrilldown === 'function') {
-          window.showDepartmentDrilldown(type, label);
-        }
-      });
+      if (type !== 'insurer') {
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+        const openDrilldown = () => {
+          if (typeof window.showDepartmentDrilldown === 'function') {
+            window.showDepartmentDrilldown(type, label);
+          }
+        };
+        item.addEventListener('click', openDrilldown);
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDrilldown();
+          }
+        });
+      } else {
+        item.setAttribute('aria-disabled', 'true');
+      }
 
       container.appendChild(item);
     });
