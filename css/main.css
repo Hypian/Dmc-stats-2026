@@ -68,8 +68,29 @@
   --radius-md: 14px;
   --radius-lg: 18px;
   --radius-full: 9999px;
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion system — snappy, purpose-driven timing.
+     instant: press feedback · fast: hover/colour · base: enter/exit · slow: layout/staging */
+  --dur-instant: 90ms;
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --stagger: 40ms;
+  --transition-fast: var(--dur-fast) var(--ease-out);
+  --transition-normal: var(--dur-base) var(--ease-out);
+
+  /* Glass system — used only for chrome that floats above content */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-edge: rgba(237, 228, 225, 0.9);
+  --glass-blur: saturate(170%) blur(16px);
+  --glass-shadow: 0 8px 32px rgba(78, 64, 60, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgba(232, 74, 45, 0.55);
 }
 
 /* Dark Theme Overrides */
@@ -94,6 +115,13 @@
 
   --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
   --card-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 94, 66, 0.2);
+
+  --glass-bg: rgba(30, 26, 24, 0.68);
+  --glass-bg-strong: rgba(30, 26, 24, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --focus-ring: 0 0 0 2px var(--bg-app), 0 0 0 4px rgba(255, 94, 66, 0.7);
 }
 
 /* Reset & Global */
@@ -119,6 +147,29 @@ body {
   flex-direction: column;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  /* Soft ambient brand light — gives the glass chrome something to refract */
+  background-image:
+    radial-gradient(900px 520px at 100% -10%, rgba(232, 74, 45, 0.07), transparent 60%),
+    radial-gradient(700px 480px at -10% 110%, rgba(224, 138, 60, 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(900px 520px at 100% -10%, rgba(255, 94, 66, 0.10), transparent 60%),
+    radial-gradient(700px 480px at -10% 110%, rgba(224, 138, 60, 0.06), transparent 60%);
+}
+
+/* Keyboard focus: visible only for keyboard users, never for mouse clicks */
+:focus { outline: none; }
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: rgba(232, 74, 45, 0.18);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -166,7 +217,7 @@ p {
   height: 100vh;
   flex-shrink: 0;
   z-index: 80;
-  transition: transform var(--transition-normal);
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 /* Brand Logo Header */
@@ -175,6 +226,7 @@ p {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 6px;
   border-bottom: 1px solid var(--sidebar-border);
@@ -236,7 +288,13 @@ p {
   font-size: 0.875rem;
   cursor: pointer;
   text-decoration: none;
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-instant) var(--ease-out);
+}
+
+.sidebar-menu li a:active {
+  transform: scale(0.98);
 }
 
 .sidebar-menu li a i {
@@ -318,15 +376,17 @@ p {
   min-width: 0; /* CRITICAL: Prevents tables/charts from blowing out parent flexbox */
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-app);
+  background-color: transparent;
   margin-left: 0;
 }
 
-/* Header Bar */
+/* Header Bar — frosted glass so content scrolls visibly beneath it */
 .app-header {
   height: var(--header-height);
-  background-color: var(--bg-header);
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-edge);
   padding: 0 calc(var(--space-lg) * 1.25);
   display: flex;
   align-items: center;
@@ -335,6 +395,16 @@ p {
   top: 0;
   z-index: 60;
   box-shadow: none;
+  transition: box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+
+.app-header.is-scrolled {
+  background-color: var(--glass-bg-strong);
+  box-shadow: 0 6px 24px rgba(78, 64, 60, 0.08);
+}
+
+[data-theme="dark"] .app-header.is-scrolled {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
 }
 
 .header-left {
@@ -478,8 +548,20 @@ p {
   font-size: 0.825rem;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              transform var(--dur-instant) var(--ease-out);
   white-space: nowrap;
+}
+
+/* Tactile press feedback on every button */
+.btn:active,
+.btn-chart-action:active,
+.preset-pill:active {
+  transform: scale(0.96);
+  transition-duration: var(--dur-instant);
 }
 
 .btn-primary {
@@ -502,7 +584,7 @@ p {
 }
 
 .btn-outline {
-  background-color: transparent;
+  background-color: var(--glass-bg);
   border-color: var(--border-color);
   color: var(--text-primary);
 }
@@ -519,6 +601,14 @@ p {
   border-radius: 50%;
   color: var(--text-secondary);
   font-size: 1.2rem;
+}
+
+.btn-icon-only i {
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.btn-icon-only:hover i {
+  transform: rotate(-18deg);
 }
 
 /* Dashboard Body Container */
@@ -538,7 +628,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  animation: fadeIn 0.25s ease;
+  animation: fadeIn var(--dur-base) var(--ease-out);
 }
 
 .dashboard-tab-panel.tab-hidden {
@@ -546,14 +636,37 @@ p {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Staged entrance: primary content (KPIs) lands first, supporting cards follow.
+   Short stagger keeps the whole sequence under ~300ms so it never feels slow. */
+@keyframes stageIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+.dashboard-tab-panel > *,
+.kpi-grid > .kpi-card {
+  animation: stageIn var(--dur-slow) var(--ease-out) backwards;
+}
+
+.kpi-grid > .kpi-card:nth-child(1) { animation-delay: calc(var(--stagger) * 0); }
+.kpi-grid > .kpi-card:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.kpi-grid > .kpi-card:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.kpi-grid > .kpi-card:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.dashboard-tab-panel > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.dashboard-tab-panel > *:nth-child(3) { animation-delay: calc(var(--stagger) * 3); }
+.dashboard-tab-panel > *:nth-child(4) { animation-delay: calc(var(--stagger) * 4); }
+.dashboard-tab-panel > *:nth-child(n+5) { animation-delay: calc(var(--stagger) * 5); }
+
 /* App Footer */
 .app-footer {
-  background-color: var(--bg-surface);
-  border-top: 1px solid var(--border-color);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--glass-edge);
   padding: var(--space-md) var(--space-lg);
   font-size: 0.8rem;
   color: var(--text-muted);

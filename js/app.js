@@ -167,13 +167,13 @@ const HospitalApp = {
           <button class="preset-pill active" data-period="all">Full Year ${yearKey} (Annual Register)</button>
         `;
       } else {
+        const lastM = hospitalData.metadata.months[hospitalData.metadata.months.length - 1] || 'Oct';
         periodPillsContainer.innerHTML = `
-          <button class="preset-pill active" data-period="all">All Months (Jan–Sep)</button>
+          <button class="preset-pill active" data-period="all">All Months (Jan–${lastM})</button>
           <button class="preset-pill" data-period="q1">Q1 (Jan–Mar)</button>
           <button class="preset-pill" data-period="q2">Q2 (Apr–Jun)</button>
-          <button class="preset-pill" data-period="jul">Jul</button>
-          <button class="preset-pill" data-period="aug">Aug</button>
-          <button class="preset-pill" data-period="8">Sep</button>
+          <button class="preset-pill" data-period="q3">Q3 (Jul–Sep)</button>
+          <button class="preset-pill" data-period="oct">Oct</button>
         `;
       }
       this.bindPeriodButtons();
@@ -214,8 +214,8 @@ const HospitalApp = {
         const deaths = HospitalAnalytics.getDeathsTotal(reportedMonths);
         const admissions = HospitalAnalytics.getIPDTotal(reportedMonths);
         const mortalityRate = admissions > 0 ? ((deaths / admissions) * 100).toFixed(2) : '0.00';
-        const lastMonth = hospitalData.metadata.months[hospitalData.metadata.months.length - 1] || 'Sep';
-        alertSafety.innerHTML = `<strong>Facility Inpatient Safety (Jan–${lastMonth}):</strong> <strong>${deaths} in-facility deaths</strong> recorded across ${admissions.toLocaleString()} Jan–${lastMonth} inpatient admissions (${mortalityRate}% mortality rate): 5 stillbirths macerated in Maternity, 1 internal medicine, 1 emergency.`;
+        const lastMonth = hospitalData.metadata.months[hospitalData.metadata.months.length - 1] || 'Oct';
+        alertSafety.innerHTML = `<strong>Facility Inpatient Safety (Jan–${lastMonth}):</strong> <strong>${deaths} in-facility deaths</strong> recorded across ${admissions.toLocaleString()} Jan–${lastMonth} inpatient admissions (${mortalityRate}% mortality rate): 5 stillbirths macerated in Maternity, 1 internal medicine, 2 emergency.`;
       } else {
         alertSafety.innerHTML = `<strong>Annual Clinical Inflow (${hospitalData.metadata.year}):</strong> <strong>${opdTot.toLocaleString()} Outpatient consultations</strong> and <strong>${ipdTot.toLocaleString()} Inpatient admissions</strong> recorded across all departments (${hospitalData.metadata.sourceFile}).`;
       }
@@ -415,6 +415,34 @@ const HospitalApp = {
       }
     });
 
+    // Global Escape key: closes open modals or mobile drawer with snappy response
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (drilldownModal && drilldownModal.classList.contains('show')) {
+          drilldownModal.classList.remove('show');
+          return;
+        }
+        if (uploadModal && uploadModal.classList.contains('show')) {
+          uploadModal.classList.remove('show');
+          return;
+        }
+        if (sidebar && sidebar.classList.contains('sidebar-open')) {
+          closeSidebar();
+        }
+      }
+    });
+
+    // Glass header & sticky filter bar elevation on scroll
+    const appHeader = document.querySelector('.app-header');
+    const filterToolbar = document.querySelector('.filter-toolbar, .global-filter-toolbar');
+    const updateScrollState = () => {
+      const y = window.scrollY || document.documentElement.scrollTop;
+      if (appHeader) appHeader.classList.toggle('is-scrolled', y > 8);
+      if (filterToolbar) filterToolbar.classList.toggle('is-stuck', y > 24);
+    };
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    updateScrollState();
+
     // Tab Table Switcher in Master Table
     const tabTableOPD = document.getElementById('tabTableOPD');
     const tabTableIPD = document.getElementById('tabTableIPD');
@@ -556,6 +584,10 @@ const HospitalApp = {
       this.currentFilter.periodFilter = 8; // September
       this.currentFilter.monthIndex = 8;
       if (monthSelect) monthSelect.value = '8';
+    } else if (period === 'oct') {
+      this.currentFilter.periodFilter = 9; // October
+      this.currentFilter.monthIndex = 9;
+      if (monthSelect) monthSelect.value = '9';
     } else {
       const idx = parseInt(period, 10);
       if (!isNaN(idx) && idx >= 0 && idx < numMonths) {
@@ -616,6 +648,22 @@ const HospitalApp = {
     const ipdTotal = HospitalAnalytics.getIPDTotal(pf);
     this.animateValue('kpiIPDCount', ipdTotal);
 
+    const activeMonthCount = Array.isArray(pf)
+      ? pf.filter(idx => idx < hospitalData.metadata.months.length).length || 1
+      : (typeof pf === 'number' && pf >= 0 ? 1 : (hospitalData.metadata.isAnnualOnly ? 12 : (hospitalData.metadata.months.length || 1)));
+    const opdAvgEl = document.getElementById('kpiOPDAvgSub');
+    if (opdAvgEl) {
+      opdAvgEl.textContent = typeof pf === 'number' && pf >= 0
+        ? `${hospitalData.metadata.months[pf] || ''} ${hospitalData.metadata.year}`
+        : `Avg: ${Math.round(opdTotal / activeMonthCount).toLocaleString()} / month`;
+    }
+    const ipdAvgEl = document.getElementById('kpiIPDAvgSub');
+    if (ipdAvgEl) {
+      ipdAvgEl.textContent = typeof pf === 'number' && pf >= 0
+        ? `${hospitalData.metadata.months[pf] || ''} ${hospitalData.metadata.year}`
+        : `Avg: ${Math.round(ipdTotal / activeMonthCount).toLocaleString()} / month`;
+    }
+
     const grandTotal = opdTotal + ipdTotal;
     const grandTotalEl = document.getElementById('kpiGrandTotal');
     if (grandTotalEl) grandTotalEl.innerHTML = `<i class="bx bx-group"></i> ${grandTotal.toLocaleString()} Total Patients`;
@@ -626,6 +674,15 @@ const HospitalApp = {
     const liveBirthsEl = document.getElementById('kpiLiveBirthsSub');
     if (liveBirthsEl) {
       liveBirthsEl.textContent = `${liveBirthsTotal.toLocaleString()} Live Births`;
+    }
+    const delPeriodEl = document.getElementById('kpiDeliveriesPeriodSub');
+    if (delPeriodEl) {
+      const mList = hospitalData.metadata.months;
+      delPeriodEl.textContent = hospitalData.metadata.isAnnualOnly
+        ? `Full Year ${hospitalData.metadata.year}`
+        : (typeof pf === 'number' && pf >= 0
+          ? `${mList[pf]} ${hospitalData.metadata.year}`
+          : `${mList[0]} – ${mList[mList.length - 1]} ${hospitalData.metadata.year}`);
     }
 
     const csStats = HospitalAnalytics.getCSStats(pf);
