@@ -66,6 +66,21 @@ const HospitalCharts = {
     };
 
     Chart.register(centerTextPlugin);
+
+    // Modern dashboard tooltip styling (dark charcoal bubble, rounded, roomy)
+    const tt = Chart.defaults.plugins.tooltip;
+    tt.backgroundColor = '#241F1D';
+    tt.titleColor = '#FFFFFF';
+    tt.bodyColor = '#F0E8E5';
+    tt.borderColor = 'rgba(232, 74, 45, 0.35)';
+    tt.borderWidth = 1;
+    tt.cornerRadius = 10;
+    tt.padding = 12;
+    tt.boxPadding = 6;
+    tt.usePointStyle = true;
+    tt.titleFont = { family: 'Poppins', weight: '600', size: 12 };
+    tt.bodyFont = { family: 'Inter', weight: '500', size: 12 };
+    Chart.defaults.font.family = "'Inter', sans-serif";
   },
 
   /**
@@ -485,8 +500,8 @@ const HospitalCharts = {
             type: 'bar',
             label: 'Inpatients (IPD)',
             data: ipdData,
-            backgroundColor: hist.years.map((_, i) => i === activeIdx ? '#2563EB' : (isDark ? 'rgba(37, 99, 235, 0.35)' : 'rgba(37, 99, 235, 0.4)')),
-            borderColor: hist.years.map((_, i) => i === activeIdx ? '#1D4ED8' : 'transparent'),
+            backgroundColor: hist.years.map((_, i) => i === activeIdx ? (isDark ? '#CFC3BE' : '#3D3532') : (isDark ? 'rgba(207, 195, 190, 0.3)' : 'rgba(61, 53, 50, 0.3)')),
+            borderColor: hist.years.map((_, i) => i === activeIdx ? (isDark ? '#FAF6F5' : '#241F1D') : 'transparent'),
             borderWidth: hist.years.map((_, i) => i === activeIdx ? 2 : 0),
             borderRadius: 4,
             barPercentage: 0.9,
@@ -498,28 +513,39 @@ const HospitalCharts = {
             label: 'Outpatients (OPD)',
             data: opdData,
             borderColor: '#E84A2D',
-            backgroundColor: 'rgba(232, 74, 45, 0.08)',
-            borderWidth: 3,
+            backgroundColor: (context) => {
+              const { ctx, chartArea } = context.chart;
+              if (!chartArea) return 'rgba(232, 74, 45, 0.12)';
+              const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+              gradient.addColorStop(0, isDark ? 'rgba(255, 94, 66, 0.32)' : 'rgba(232, 74, 45, 0.24)');
+              gradient.addColorStop(1, 'rgba(232, 74, 45, 0)');
+              return gradient;
+            },
+            borderWidth: 2.5,
             fill: true,
-            tension: 0.35,
-            pointBackgroundColor: '#E84A2D',
+            tension: 0,
+            pointBackgroundColor: isDark ? '#1E1A18' : '#FFFFFF',
             pointBorderColor: '#E84A2D',
-            pointBorderWidth: 1,
+            pointBorderWidth: 2.5,
             pointRadius: pointRadiusOPD,
+            pointHoverRadius: 7,
+            pointHoverBackgroundColor: '#E84A2D',
             yAxisID: 'yOPD'
           },
           {
             label: 'Inpatients (IPD)',
             data: ipdData,
-            borderColor: '#2563EB',
-            backgroundColor: 'rgba(37, 99, 235, 0.08)',
-            borderWidth: 3,
+            borderColor: isDark ? '#CFC3BE' : '#3D3532',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [6, 4],
             fill: false,
-            tension: 0.35,
-            pointBackgroundColor: '#2563EB',
-            pointBorderColor: '#2563EB',
-            pointBorderWidth: 1,
+            tension: 0,
+            pointBackgroundColor: isDark ? '#1E1A18' : '#FFFFFF',
+            pointBorderColor: isDark ? '#CFC3BE' : '#3D3532',
+            pointBorderWidth: 2,
             pointRadius: pointRadiusIPD,
+            pointHoverRadius: 7,
             yAxisID: 'yIPD'
           }
         ]
@@ -530,13 +556,15 @@ const HospitalCharts = {
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: {
-            grid: { display: false },
-            ticks: { color: isDark ? '#B8ABA5' : '#5C504B', font: { family: 'Poppins', weight: '600' } }
+            grid: { display: !isAnnual, color: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(61, 53, 50, 0.06)' },
+            border: { display: false },
+            ticks: { color: isDark ? '#B8ABA5' : '#8C7D77', font: { family: 'Inter', weight: '500' } }
           },
           yOPD: {
             type: 'linear',
             position: 'left',
-            grid: { color: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)' },
+            border: { display: false },
+            grid: { color: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(61, 53, 50, 0.06)' },
             ticks: {
               color: isDark ? '#FF5E42' : '#E84A2D',
               font: { family: 'JetBrains Mono', weight: '600' },
@@ -547,21 +575,26 @@ const HospitalCharts = {
           yIPD: {
             type: 'linear',
             position: 'right',
+            border: { display: false },
             grid: { drawOnChartArea: false },
             ticks: {
-              color: isDark ? '#93C5FD' : '#2563EB',
+              color: isDark ? '#CFC3BE' : '#3D3532',
               font: { family: 'JetBrains Mono', weight: '600' }
             },
-            title: { display: true, text: 'IPD Admissions', color: isDark ? '#93C5FD' : '#2563EB', font: { weight: 'bold' } }
+            title: { display: true, text: 'IPD Admissions', color: isDark ? '#CFC3BE' : '#3D3532', font: { weight: 'bold' } }
           }
         },
         plugins: {
           legend: {
             position: 'top',
+            align: 'end',
             labels: {
               color: isDark ? '#FAF6F5' : '#241E1C',
-              usePointStyle: !isAnnual,
-              boxWidth: isAnnual ? 14 : 10,
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 8,
+              boxHeight: 8,
+              padding: 16,
               font: { family: 'Inter', size: 12, weight: '600' }
             }
           }
@@ -780,15 +813,15 @@ const HospitalCharts = {
    */
   renderSparklines() {
     this.createSparkline('opdSparkline', hospitalData.metadata.months.map((_, i) => HospitalAnalytics.getOPDTotal(i)), '#E84A2D');
-    this.createSparkline('ipdSparkline', hospitalData.metadata.months.map((_, i) => HospitalAnalytics.getIPDTotal(i)), '#2563EB');
+    this.createSparkline('ipdSparkline', hospitalData.metadata.months.map((_, i) => HospitalAnalytics.getIPDTotal(i)), document.documentElement.getAttribute('data-theme') === 'dark' ? '#CFC3BE' : '#3D3532');
     const delData = (hospitalData.maternity.monthly && hospitalData.maternity.monthly.length > 0)
       ? hospitalData.maternity.monthly.map(m => m.deliveries)
       : [109, 669, 898, 1141, 1252, 1441, 1437, 1115];
     const csData = (hospitalData.maternity.monthly && hospitalData.maternity.monthly.length > 0)
       ? hospitalData.maternity.monthly.map(m => m.cs)
       : [99, 457, 547, 738, 779, 854, 824, 623];
-    this.createSparkline('delSparkline', delData, '#10B981');
-    this.createSparkline('csSparkline', csData, '#F97316');
+    this.createSparkline('delSparkline', delData, '#FA8974');
+    this.createSparkline('csSparkline', csData, '#E08A3C');
   },
 
   createSparkline(canvasId, dataPoints, strokeColor) {
@@ -806,9 +839,17 @@ const HospitalCharts = {
         datasets: [{
           data: dataPoints,
           borderColor: strokeColor,
-          borderWidth: 2.5,
+          borderWidth: 2.25,
           pointRadius: 0,
-          fill: false,
+          fill: true,
+          backgroundColor: (context) => {
+            const { ctx, chartArea } = context.chart;
+            if (!chartArea) return 'transparent';
+            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            gradient.addColorStop(0, strokeColor + '33');
+            gradient.addColorStop(1, strokeColor + '00');
+            return gradient;
+          },
           tension: 0.4
         }]
       },

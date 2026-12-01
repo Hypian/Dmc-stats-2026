@@ -61,7 +61,7 @@ const HospitalApp = {
 
     const icon = document.querySelector('#themeToggleBtn i');
     if (icon) {
-      icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+      icon.className = theme === 'dark' ? 'bx bx-sun' : 'bx bx-moon';
     }
 
     if (HospitalCharts.instances.ipdDonut) {
@@ -125,7 +125,7 @@ const HospitalApp = {
       const footerSourceEl = document.getElementById('footerSourceFileText');
       if (footerSourceEl) footerSourceEl.textContent = 'Combined 2019-2024, 2025 & 2026 Workbooks';
       const grandTotalEl = document.getElementById('kpiGrandTotal');
-      if (grandTotalEl) grandTotalEl.innerHTML = `<i class="fas fa-users-medical"></i> ${HISTORICAL_MULTI_YEAR.cumulativeSummary.totalPatientsServed.toLocaleString()} Total Patients Served`;
+      if (grandTotalEl) grandTotalEl.innerHTML = `<i class="bx bx-group"></i> ${HISTORICAL_MULTI_YEAR.cumulativeSummary.totalPatientsServed.toLocaleString()} Total Patients Served`;
       return;
     }
 
@@ -618,7 +618,7 @@ const HospitalApp = {
 
     const grandTotal = opdTotal + ipdTotal;
     const grandTotalEl = document.getElementById('kpiGrandTotal');
-    if (grandTotalEl) grandTotalEl.innerHTML = `<i class="fas fa-users-medical"></i> ${grandTotal.toLocaleString()} Total Patients`;
+    if (grandTotalEl) grandTotalEl.innerHTML = `<i class="bx bx-group"></i> ${grandTotal.toLocaleString()} Total Patients`;
 
     const deliveriesTotal = HospitalAnalytics.getDeliveriesTotal(pf);
     const liveBirthsTotal = HospitalAnalytics.getLiveBirthsTotal(pf);
@@ -745,7 +745,7 @@ const HospitalApp = {
             <td class="num-mono" style="text-align: right; font-weight: 600;">${share}%</td>
             <td style="text-align: center;">
               <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('inpatient', '${dept.name}')">
-                <i class="fas fa-chart-line"></i> Inspect
+                <i class="bx bx-line-chart"></i> Inspect
               </button>
             </td>
           </tr>
@@ -791,7 +791,7 @@ const HospitalApp = {
           <td class="num-mono" style="text-align: right; font-weight: 700; color: var(--primary);">${dept.total.toLocaleString()}</td>
           <td style="text-align: center;">
             <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('inpatient', '${dept.name}')">
-              <i class="fas fa-chart-line"></i> Inspect
+              <i class="bx bx-line-chart"></i> Inspect
             </button>
           </td>
         </tr>
@@ -850,7 +850,7 @@ const HospitalApp = {
             <td class="num-mono" style="text-align: right; font-weight: 600;">${share}%</td>
             <td style="text-align: center;">
               <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('outpatient', '${dept.name}')">
-                <i class="fas fa-chart-line"></i> Inspect
+                <i class="bx bx-line-chart"></i> Inspect
               </button>
             </td>
           </tr>
@@ -896,7 +896,7 @@ const HospitalApp = {
           <td class="num-mono" style="text-align: right; font-weight: 700; color: var(--secondary);">${dept.total.toLocaleString()}</td>
           <td style="text-align: center;">
             <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('outpatient', '${dept.name}')">
-              <i class="fas fa-chart-line"></i> Inspect
+              <i class="bx bx-line-chart"></i> Inspect
             </button>
           </td>
         </tr>
@@ -1117,7 +1117,7 @@ const HospitalApp = {
       html += `
         <tr>
           <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 28px;">
-            <i class="fas fa-shield-check" style="color: #10B981; font-size: 1.4rem; margin-bottom: 8px; display: block;"></i>
+            <i class="bx bx-check-shield" style="color: #10B981; font-size: 1.6rem; margin-bottom: 8px; display: block;"></i>
             No clinical in-facility deaths were recorded in the ${hospitalData.metadata.year} workbook register.
           </td>
         </tr>
@@ -1183,7 +1183,7 @@ const HospitalApp = {
             </td>
             <td style="text-align: center;">
               <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('${isOPD ? 'outpatient' : 'inpatient'}', '${item.name}')">
-                <i class="fas fa-chart-line"></i> Inspect
+                <i class="bx bx-line-chart"></i> Inspect
               </button>
             </td>
           </tr>
@@ -1240,7 +1240,7 @@ const HospitalApp = {
           </td>
           <td style="text-align: center;">
             <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('${isOPD ? 'outpatient' : 'inpatient'}', '${item.name}')">
-              <i class="fas fa-chart-line"></i> Inspect
+              <i class="bx bx-line-chart"></i> Inspect
             </button>
           </td>
         </tr>
@@ -1310,7 +1310,7 @@ const HospitalApp = {
           <td class="num-mono" style="text-align: right; font-weight: 600;">${pct}%</td>
           <td style="text-align: center;">
             <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('outpatient', '${dept.name}')">
-              <i class="fas fa-chart-line"></i> Inspect
+              <i class="bx bx-line-chart"></i> Inspect
             </button>
           </td>
         </tr>
@@ -1379,7 +1379,7 @@ const HospitalApp = {
           <td class="num-mono" style="text-align: right; font-weight: 600;">${pct}%</td>
           <td style="text-align: center;">
             <button class="btn-chart-action" onclick="HospitalApp.showDepartmentDrilldown('inpatient', '${ward.name}')">
-              <i class="fas fa-chart-line"></i> Inspect
+              <i class="bx bx-line-chart"></i> Inspect
             </button>
           </td>
         </tr>
@@ -1477,7 +1477,7 @@ const HospitalApp = {
 
         <div style="display: flex; justify-content: flex-end; gap: 10px;">
           <button class="btn btn-primary" onclick="HospitalApp.switchTab('mortality'); document.getElementById('closeDrilldownModalBtn').click();">
-            <i class="fas fa-arrow-right"></i> Open Full Mortality Register Tab
+            <i class="bx bx-right-arrow-alt"></i> Open Full Mortality Register Tab
           </button>
         </div>
       `;
@@ -1531,7 +1531,7 @@ const HospitalApp = {
         <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 0.85rem; color: var(--text-muted);">Source: Sheet 3 (BABIES TOTAL)</span>
           <button class="btn btn-primary" onclick="HospitalApp.switchTab('maternity'); document.getElementById('closeDrilldownModalBtn').click();">
-            <i class="fas fa-arrow-right"></i> Open Full Maternity & Deliveries Tab
+            <i class="bx bx-right-arrow-alt"></i> Open Full Maternity & Deliveries Tab
           </button>
         </div>
       `;

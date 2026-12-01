@@ -859,3 +859,34 @@ canvas {
   max-width: 100%;
 }
 
+
+/* --------------------------------------------------------------------------
+   HEADER PROFILE CHIP — compact on smaller screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .header-profile-text,
+  .header-divider {
+    display: none;
+  }
+
+  .header-avatar-wrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .kpi-card {
+    padding-left: 28px;
+  }
+
+  .kpi-card::before {
+    left: 13px;
+    top: 16px;
+    height: 44px;
+  }
+}
+

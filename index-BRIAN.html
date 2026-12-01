@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dream Medical Center Hospital — Clinical Statistics & Performance Dashboard 2026</title>
+  <meta name="description"
+    content="Official executive dashboard for Dream Medical Center Hospital displaying patient admissions, department performance, maternity outcomes, and mortality records from Excel.">
+  <link rel="icon" type="image/png" href="assets/logo_icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Poppins:wght@600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Core & Component Stylesheets -->
+  <link rel="stylesheet" href="css/main.css?v=20261113-1">
+  <link rel="stylesheet" href="css/components.css?v=20261113-1">
+  <link rel="stylesheet" href="css/responsive.css?v=20261113-1">
+  <link rel="stylesheet" href="css/print.css?v=20261113-1" media="print">
+
+  <!-- Chart.js & SheetJS (XLSX) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+  <!-- Floating Toast Notifications Container -->
+  <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- App Wrapper: Non-overlapping Flexbox Layout -->
+  <div class="app-wrapper">
+
+    <!-- Mobile Sidebar Overlay Backdrop -->
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Left Sticky Sidebar Navigation -->
+    <aside class="app-sidebar" aria-label="Main Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo-wrapper">
+          <img src="assets/logo_transparent.png" alt="Dream Medical Center Hospital"
+            class="brand-logo-img logo-light-mode">
+          <img src="assets/logo_dark_mode.png" alt="Dream Medical Center Hospital"
+            class="brand-logo-img logo-dark-mode">
+        </div>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li class="menu-section-label">Hospital Views</li>
+        <li class="active">
+          <a data-tab="overview"><i class="fas fa-chart-pie"></i> Executive Overview</a>
+        </li>
+        <li>
+          <a data-tab="inpatient"><i class="fas fa-bed-pulse"></i> Inpatient (IPD)</a>
+        </li>
+        <li>
+          <a data-tab="outpatient"><i class="fas fa-stethoscope"></i> Outpatient (OPD)</a>
+        </li>
+        <li>
+          <a data-tab="insurers"><i class="fas fa-shield-heart"></i> Insurer Distribution</a>
+        </li>
+        <li>
+          <a data-tab="maternity"><i class="fas fa-baby"></i> Maternity & CS Rates</a>
+        </li>
+        <li>
+          <a data-tab="mortality"><i class="fas fa-heart-pulse"></i> Mortality Register</a>
+        </li>
+        <li>
+          <a data-tab="table"><i class="fas fa-table"></i> Monthly Data Table</a>
+        </li>
+        <li>
+          <a data-tab="multiyear"><i class="fas fa-chart-line"></i> Multi-Year Trends (2019–2026)</a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-pill">
+          <span class="status-dot-pulse"></span>
+          <span id="sidebarStatusText">Excel Data Verified</span>
+        </div>
+        <div id="sidebarPeriodText">2019 – 2026 Records</div>
+        <div>Dream Medical Center</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area: Flex 1, Min-width 0, Starts cleanly after sidebar -->
+    <div class="app-main">
+
+      <!-- Header Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <button id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle navigation menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="header-title">
+            <h1>Dream Medical Center Hospital — Statistics Dashboard</h1>
+            <div class="header-meta">
+              <span id="headerDateRange"><i class="fas fa-calendar-alt"></i> <span id="headerDateRangeText">Jan 01 – Oct
+                  31, 2026</span></span>
+              <span><i class="fas fa-clock"></i> <span id="liveClockText">Live</span></span>
+              <span><i class="fas fa-file-excel"></i> <code
+                  id="headerSourceFileText">DMC_Patient_Statistics 2026 YTD.xlsx</code></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Excel Upload Button (Hidden for future release) -->
+          <button id="openUploadModalBtn" class="btn btn-outline" title="Import Excel Workbook"
+            style="display: none; align-items: center; gap: 6px; font-size: 0.8125rem;">
+            <i class="fas fa-file-excel" style="color: #10B981;"></i> <span>Import Excel</span>
+          </button>
+          <!-- Dark / Light Theme Toggle -->
+          <button id="themeToggleBtn" class="btn btn-outline btn-icon-only" aria-label="Toggle color theme"
+            title="Toggle theme">
+            <i class="fas fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Body Content -->
+      <main class="dashboard-content">
+
+        <!-- Global Filter Toolbar -->
+        <section class="filter-toolbar" aria-label="Dashboard Filters">
+          <!-- Year Selector Group -->
+          <div class="filter-group year-selector-group">
+            <span class="filter-label"><i class="fas fa-calendar-check"></i> Year:</span>
+            <div class="preset-pill-group" id="yearSelectorPills" role="group" aria-label="Dataset Year Selection">
+              <button type="button" class="preset-pill active" data-year="2026">2026</button>
+              <button type="button" class="preset-pill" data-year="2025">2025</button>
+              <button type="button" class="preset-pill" data-year="2024">2024</button>
+              <button type="button" class="preset-pill" data-year="2023">2023</button>
+              <button type="button" class="preset-pill" data-year="2022">2022</button>
+              <button type="button" class="preset-pill" data-year="2021">2021</button>
+              <button type="button" class="preset-pill" data-year="2020">2020</button>
+              <button type="button" class="preset-pill" data-year="2019">2019</button>
+              <button type="button" class="preset-pill" data-year="multi"><i class="fas fa-chart-line"></i> Multi-Year
+                (2019–2026)</button>
+            </div>
+          </div>
+
+          <!-- Period Filter Group -->
+          <div class="filter-group" id="periodFilterGroup">
+            <span class="filter-label"><i class="fas fa-filter"></i> Period:</span>
+            <div class="preset-pill-group" id="periodPresetPills" role="group" aria-label="Time period selection">
+              <button class="preset-pill active" data-period="all">All Months (Jan–Oct)</button>
+              <button class="preset-pill" data-period="q1">Q1 (Jan–Mar)</button>
+              <button class="preset-pill" data-period="q2">Q2 (Apr–Jun)</button>
+              <button class="preset-pill" data-period="q3">Q3 (Jul–Sep)</button>
+              <button class="preset-pill" data-period="oct">Oct</button>
+            </div>
+          </div>
+
+          <!-- Single Month Filter Group -->
+          <div class="filter-group" id="monthFilterGroup">
+            <span class="filter-label"><i class="fas fa-calendar-day"></i> Single Month:</span>
+            <select id="monthFilterSelect" class="select-custom" aria-label="Filter by specific single month">
+              <option value="all">All Months (Jan–Oct)</option>
+              <option value="0">January 2026</option>
+              <option value="1">February 2026</option>
+              <option value="2">March 2026</option>
+              <option value="3">April 2026</option>
+              <option value="4">May 2026</option>
+              <option value="5">June 2026</option>
+              <option value="6">July 2026</option>
+              <option value="7">August 2026</option>
+              <option value="8">September 2026</option>
+              <option value="9">October 2026</option>
+            </select>
+          </div>
+
+          <!-- Department Drilldown Group -->
+          <div class="filter-group" id="deptFilterGroup">
+            <span class="filter-label"><i class="fas fa-hospital-user"></i> Department Drilldown:</span>
+            <select id="deptFilterSelect" class="select-custom" aria-label="Filter by department">
+              <option value="all">All Departments (13 OPD / 9 IPD)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span class="kpi-badge badge-positive" id="kpiGrandTotal" style="padding: 7px 14px; font-size: 0.85rem;">
+              <i class="fas fa-users-medical"></i> 85,275 Total Patients
+            </span>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             TAB 1: EXECUTIVE OVERVIEW
+             ================================================================== -->
+        <div id="tab-overview" class="dashboard-tab-panel">
+          <!-- Critical Alerts -->
+          <section class="alerts-banner-container" id="alertsBannerContainer" aria-label="Clinical Alerts">
+            <div class="alert-card alert-warning" id="alertCardMaternity">
+              <div class="alert-content">
+                <i class="fas fa-exclamation-triangle fa-lg"></i>
+                <div id="alertTextMaternity">
+                  <strong>Obstetric Delivery Notice:</strong> Caesarean Section rate is <strong>56.1%</strong> (713 CS
+                  of 1,270 deliveries) vs <strong>43.9%</strong> Spontaneous Vaginal Delivery (557 SVD).
+                </div>
+              </div>
+              <button class="alert-dismiss" onclick="const c=this.closest('.alert-card');c.classList.add('is-dismissing');setTimeout(()=>c.remove(),200)"
+                aria-label="Dismiss alert">&times;</button>
+            </div>
+
+            <div class="alert-card alert-info" id="alertCardSafety">
+              <div class="alert-content">
+                <i class="fas fa-circle-info fa-lg"></i>
+                <div id="alertTextSafety">
+                  <strong>Facility Inpatient Safety (Jan–Oct):</strong> <strong>8 in-facility deaths</strong> recorded
+                  across 3,917 Jan–Oct inpatient admissions (0.20% mortality rate): 5 stillbirths macerated in
+                  Maternity, 1 internal medicine, 2 emergency.
+                </div>
+              </div>
+              <button class="alert-dismiss" onclick="const c=this.closest('.alert-card');c.classList.add('is-dismissing');setTimeout(()=>c.remove(),200)"
+                aria-label="Dismiss alert">&times;</button>
+            </div>
+          </section>
+
+          <!-- 4 Hero KPI Cards Grid -->
+          <section class="kpi-grid" aria-label="Hero KPI Cards">
+            <!-- KPI 1: Outpatient Consultations -->
+            <div class="kpi-card accent-secondary">
+              <div class="kpi-header">
+                <span class="kpi-title">Outpatient Visits (OPD)</span>
+                <div class="kpi-icon-wrap kpi-icon-secondary">
+                  <i class="fas fa-stethoscope"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiOPDCount">81,358</span>
+                <span class="kpi-unit">visits</span>
+              </div>
+              <div style="height: 36px; width: 100%; margin: 6px 0;">
+                <canvas id="opdSparkline"></canvas>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-positive">13 Departments</span>
+                <span class="kpi-subtext" id="kpiOPDAvgSub">Avg: 8,136 / month</span>
+              </div>
+            </div>
+
+            <!-- KPI 2: Inpatient Admissions -->
+            <div class="kpi-card accent-primary">
+              <div class="kpi-header">
+                <span class="kpi-title">Inpatient Admissions (IPD)</span>
+                <div class="kpi-icon-wrap kpi-icon-primary">
+                  <i class="fas fa-bed-pulse"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiIPDCount">3,917</span>
+                <span class="kpi-unit">pts</span>
+              </div>
+              <div style="height: 36px; width: 100%; margin: 6px 0;">
+                <canvas id="ipdSparkline"></canvas>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-positive">9 Specialized Wards</span>
+                <span class="kpi-subtext" id="kpiIPDAvgSub">Avg: 392 / month</span>
+              </div>
+            </div>
+
+            <!-- KPI 3: Total Deliveries -->
+            <div class="kpi-card accent-warning">
+              <div class="kpi-header">
+                <span class="kpi-title">Maternity Deliveries</span>
+                <div class="kpi-icon-wrap kpi-icon-warning">
+                  <i class="fas fa-baby-carriage"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiDeliveriesCount">1,270</span>
+                <span class="kpi-unit">births</span>
+              </div>
+              <div style="height: 36px; width: 100%; margin: 6px 0;">
+                <canvas id="delSparkline"></canvas>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-positive"><span id="kpiLiveBirthsSub">1,284 Live Births</span></span>
+                <span class="kpi-subtext" id="kpiDeliveriesPeriodSub">Jan – Oct 2026</span>
+              </div>
+            </div>
+
+            <!-- KPI 4: Caesarean Section Rate -->
+            <div class="kpi-card accent-warning">
+              <div class="kpi-header">
+                <span class="kpi-title">Caesarean Section Rate</span>
+                <div class="kpi-icon-wrap kpi-icon-warning">
+                  <i class="fas fa-scalpel"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiCSRate">56.1%</span>
+                <span class="kpi-unit">ratio</span>
+              </div>
+              <div style="height: 36px; width: 100%; margin: 6px 0;">
+                <canvas id="csSparkline"></canvas>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-warning"><span id="kpiCSRatioSub">713 CS · 557 SVD</span></span>
+                <span class="kpi-subtext">Obstetric Service</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Primary Donut Charts: Inpatient & Outpatient Distribution -->
+          <section class="analytics-grid-2col">
+            <!-- Donut 1: Inpatient Admissions by Ward -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Inpatient Admissions by Department (IPD)</h3>
+                  <p id="inpatientDonutSubtext">Distribution of 3,917 admissions across 9 departments (Sheet 2)</p>
+                </div>
+                <div class="chart-card-actions">
+                  <button class="btn-chart-action" onclick="HospitalApp.switchTab('inpatient')">View All Wards</button>
+                </div>
+              </div>
+              <div class="donut-container">
+                <canvas id="inpatientDonutChart"></canvas>
+              </div>
+              <div id="inpatientLegend" class="donut-legend-custom"></div>
+            </div>
+
+            <!-- Donut 2: Outpatient Volume by Specialty -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Outpatient Consultations by Department (OPD)</h3>
+                  <p id="outpatientDonutSubtext">Volume distribution of 81,358 patient visits (Sheet 1)</p>
+                </div>
+                <div class="chart-card-actions">
+                  <button class="btn-chart-action" onclick="HospitalApp.switchTab('outpatient')">View All
+                    Services</button>
+                </div>
+              </div>
+              <div class="donut-container">
+                <canvas id="outpatientDonutChart"></canvas>
+              </div>
+              <div id="outpatientLegend" class="donut-legend-custom"></div>
+            </div>
+          </section>
+
+          <!-- Monthly Admissions Trend Chart -->
+          <section class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3 id="trajectoryChartTitle">Monthly Patient Inflow Trajectory (Jan – Oct 2026)</h3>
+                <p id="trajectoryChartSubtext">Outpatient Consultations (left scale) vs Inpatient Admissions (right
+                  scale)</p>
+              </div>
+            </div>
+            <div style="height: 310px; width: 100%;">
+              <canvas id="patientTrendLineChart"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================================================================
+             TAB 2: INPATIENT (IPD) DETAILED VIEW
+             ================================================================== -->
+        <div id="tab-inpatient" class="dashboard-tab-panel tab-hidden">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3 id="ipdRankingTitle">Inpatient Department Volumes & Rankings (Jan–Oct 2026)</h3>
+                <p id="ipdRankingSubtext">Total admissions per specialized ward extracted directly from Sheet: INPATIENT
+                  PER DEPARTEMENT</p>
+              </div>
+              <div class="chart-card-actions">
+                <span class="kpi-badge badge-positive" id="ipdBadgeRankingTotal">Total: 3,917 Admissions</span>
+              </div>
+            </div>
+            <div style="height: 320px; width: 100%;">
+              <canvas id="deptComparisonBarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Inpatient Full Month-by-Month Table -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Inpatient Department Monthly Register</h3>
+                <p id="ipdTableSubtext">Monthly admissions and totals for all 9 wards</p>
+              </div>
+            </div>
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" id="inpatientFullTable">
+                <!-- Dynamically populated -->
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             TAB 3: OUTPATIENT (OPD) DETAILED VIEW
+             ================================================================== -->
+        <div id="tab-outpatient" class="dashboard-tab-panel tab-hidden">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3 id="opdRankingTitle">Outpatient Department Volume Rankings</h3>
+                <p id="opdRankingSubtext">Total consultations across all 13 outpatient services (Sheet 1: 81,358 visits)
+                </p>
+              </div>
+              <div class="chart-card-actions">
+                <span class="kpi-badge badge-positive" id="opdBadgeRankingTotal">Total: 81,358 Visits</span>
+              </div>
+            </div>
+            <div style="height: 340px; width: 100%;">
+              <canvas id="opdRankingBarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Outpatient Full Month-by-Month Table -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Outpatient Department Monthly Register</h3>
+                <p>Monthly consultation numbers and totals for all 13 outpatient services</p>
+              </div>
+            </div>
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" id="outpatientFullTable">
+                <!-- Dynamically populated -->
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             TAB 4: MATERNITY & DELIVERIES VIEW
+             ================================================================== -->
+        <div id="tab-insurers" class="dashboard-tab-panel tab-hidden">
+          <section class="section-heading">
+            <div>
+              <h2>Insurer Distribution</h2>
+              <p id="insurerPeriodText">November 2018 – September 17, 2026</p>
+            </div>
+          </section>
+          <section class="kpi-grid insurer-kpis">
+            <article class="kpi-card accent-primary"><span class="kpi-title">Inpatient Admissions</span><strong
+                class="kpi-value" id="insurerIPDTotal">—</strong><span class="kpi-subtext" id="insurerIPDCount">Loading
+                insurers</span></article>
+            <article class="kpi-card accent-secondary"><span class="kpi-title">Outpatient Consultations</span><strong
+                class="kpi-value" id="insurerOPDTotal">—</strong><span class="kpi-subtext" id="insurerOPDCount">Loading
+                insurers</span></article>
+          </section>
+          <section class="analytics-grid-2col">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Inpatient payer share</h3>
+                  <p>Top insurers and all remaining insurers</p>
+                </div>
+              </div>
+              <div class="donut-container"><canvas id="insurerIPDDonutChart"></canvas></div>
+              <div id="insurerIPDLegend" class="donut-legend-custom"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Outpatient payer share</h3>
+                  <p>Top insurers and all remaining insurers</p>
+                </div>
+              </div>
+              <div class="donut-container"><canvas id="insurerOPDDonutChart"></canvas></div>
+              <div id="insurerOPDLegend" class="donut-legend-custom"></div>
+            </div>
+          </section>
+          <section class="analytics-grid-2col">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Leading inpatient insurers</h3>
+                  <p>Admissions</p>
+                </div>
+              </div>
+              <div style="height: 320px; width: 100%;"><canvas id="insurerIPDBarChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Leading outpatient insurers</h3>
+                  <p>Consultations</p>
+                </div>
+              </div>
+              <div style="height: 340px; width: 100%;"><canvas id="insurerOPDBarChart"></canvas></div>
+            </div>
+          </section>
+          <section class="analytics-grid-2col insurer-tables">
+            <article class="chart-card table-card">
+              <div class="chart-card-header">
+                <div>
+                  <h3>Inpatient insurers</h3>
+                  <p>Admissions by insurer</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="hospital-table" id="insurerInpatientTable"></table>
+              </div>
+            </article>
+            <article class="chart-card table-card">
+              <div class="chart-card-header">
+                <div>
+                  <h3>Outpatient insurers</h3>
+                  <p>Consultations by insurer</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="hospital-table" id="insurerOutpatientTable"></table>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <div id="tab-maternity" class="dashboard-tab-panel tab-hidden">
+          <section class="analytics-grid-2col">
+            <!-- Donut: CS vs SVD -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3 id="maternityDeliveryRatioTitle">Maternity Delivery Mode Ratio (2026)</h3>
+                  <p>Caesarean Section (CS) vs Spontaneous Vaginal Delivery (SVD)</p>
+                </div>
+                <div class="chart-card-actions">
+                  <span class="kpi-badge badge-warning" id="maternityDonutBadge">1,270 Deliveries</span>
+                </div>
+              </div>
+              <div class="donut-container">
+                <canvas id="deliveryModeDonutChart"></canvas>
+              </div>
+              <div id="deliveryModeLegend" class="donut-legend-custom"></div>
+            </div>
+
+            <!-- Multi-Year Longitudinal Deliveries Chart -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Multi-Year Historical Deliveries (2019 – 2026)</h3>
+                  <p>8-Year longitudinal evolution (Sheet: Births by Year: 8,217 deliveries total)</p>
+                </div>
+                <div class="chart-card-actions">
+                  <span class="kpi-badge badge-positive">8,217 Total</span>
+                </div>
+              </div>
+              <div style="height: 310px; width: 100%;">
+                <canvas id="historicalDeliveriesChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Maternity Monthly Table -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Maternity Monthly Performance Register (Jan – Oct 2026)</h3>
+                <p>Deliveries, Live Births, Caesarean Sections, and SVD from Sheet: Babies</p>
+              </div>
+            </div>
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" id="maternityFullTable">
+                <!-- Dynamically populated -->
+              </table>
+            </div>
+          </div>
+
+          <!-- Maternity Multi-Year Historical Table (2019 - 2026) -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Multi-Year Historical Deliveries Register (2019 – 2026)</h3>
+                <p>8-Year longitudinal tracking from Sheet: Births by Year (8,062 cumulative deliveries)</p>
+              </div>
+            </div>
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" id="maternityHistoricalTable">
+                <!-- Dynamically populated -->
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             TAB 5: MORTALITY REGISTER VIEW
+             ================================================================== -->
+        <div id="tab-mortality" class="dashboard-tab-panel tab-hidden">
+          <section class="analytics-grid-2col">
+            <!-- Donut: Deaths by Dept & Cause -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>In-Facility Mortalities by Department & Cause</h3>
+                  <p>Detailed deaths recorded in health facility register (Sheet 4)</p>
+                </div>
+                <div class="chart-card-actions">
+                  <span id="mortalityRatePillBadge" class="kpi-badge badge-positive">0.20% Mortality</span>
+                </div>
+              </div>
+              <div class="donut-container">
+                <canvas id="mortalityDonutChart"></canvas>
+              </div>
+              <div id="mortalityLegend" class="donut-legend-custom"></div>
+            </div>
+
+            <!-- Mortality Register Table -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Documented Clinical Mortality Log</h3>
+                  <p>Exact records from Sheet: Deaths (8 facility mortalities recorded Jan–Oct 2026)</p>
+                </div>
+              </div>
+              <div class="table-responsive-wrapper">
+                <table class="hospital-table" id="mortalityLogTable">
+                  <!-- Dynamically populated from Sheet 4 -->
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================================================================
+             TAB 6: MASTER MONTHLY DATA TABLE
+             ================================================================== -->
+        <div id="tab-table" class="dashboard-tab-panel tab-hidden">
+          <section class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Monthly Departmental Statistics Table (Direct Excel Mirror)</h3>
+                <p>Toggle between Outpatient and Inpatient datasets with full monthly breakdowns</p>
+              </div>
+              <div class="chart-card-actions">
+                <div class="preset-pill-group" style="margin-right: 8px;">
+                  <button id="tabTableOPD" class="preset-pill active">Outpatient (13 Depts)</button>
+                  <button id="tabTableIPD" class="preset-pill">Inpatient (9 Depts)</button>
+                </div>
+                <!-- Actions (Hidden for future release) -->
+                <button id="printTableBtn" class="btn btn-outline" onclick="window.print()" title="Print table"
+                  style="display: none;">
+                  <i class="fas fa-print"></i> Print
+                </button>
+                <button id="exportExcelBtn" class="btn btn-outline" title="Export to Excel" style="display: none;">
+                  <i class="fas fa-file-excel" style="color: #10B981;"></i> Export Excel
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" aria-label="Monthly Department Statistics">
+                <thead id="dataTableHead">
+                  <!-- Dynamically populated by app.js -->
+                </thead>
+                <tbody id="dataTableBody">
+                  <!-- Dynamically populated by app.js -->
+                </tbody>
+                <tfoot id="dataTableFoot">
+                  <!-- Dynamically populated by app.js -->
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================================================================
+             TAB 7: MULTI-YEAR LONGITUDINAL TRENDS (2019–2026)
+             ================================================================== -->
+        <div id="tab-multiyear" class="dashboard-tab-panel tab-hidden">
+          <!-- Multi-Year Hero KPI Cards Grid -->
+          <section class="kpi-grid" aria-label="Multi-Year Longitudinal Hero KPIs">
+            <div class="kpi-card accent-secondary">
+              <div class="kpi-header">
+                <span class="kpi-title">Cumulative Outpatient (OPD)</span>
+                <div class="kpi-icon-wrap kpi-icon-secondary">
+                  <i class="fas fa-stethoscope"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiMultiOPD">523,988</span>
+                <span class="kpi-unit">visits</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-positive">8-Year Growth: +582%</span>
+                <span class="kpi-subtext">2019: 12,540 &rarr; 2025: 101,576</span>
+              </div>
+            </div>
+
+            <div class="kpi-card accent-primary">
+              <div class="kpi-header">
+                <span class="kpi-title">Cumulative Inpatient (IPD)</span>
+                <div class="kpi-icon-wrap kpi-icon-primary">
+                  <i class="fas fa-bed-pulse"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiMultiIPD">22,701</span>
+                <span class="kpi-unit">pts</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-positive">8-Year Growth: +656%</span>
+                <span class="kpi-subtext">2019: 569 &rarr; 2025: 4,302</span>
+              </div>
+            </div>
+
+            <div class="kpi-card accent-warning">
+              <div class="kpi-header">
+                <span class="kpi-title">Cumulative Deliveries</span>
+                <div class="kpi-icon-wrap kpi-icon-warning">
+                  <i class="fas fa-baby-carriage"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiMultiDeliveries">8,217</span>
+                <span class="kpi-unit">births</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-warning">61.0% Overall CS Rate</span>
+                <span class="kpi-subtext">5,011 CS · 3,206 SVD</span>
+              </div>
+            </div>
+
+            <div class="kpi-card accent-primary">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Patients Served</span>
+                <div class="kpi-icon-wrap kpi-icon-primary">
+                  <i class="fas fa-users-medical"></i>
+                </div>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiMultiTotalPatients">546,689</span>
+                <span class="kpi-unit">served</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-badge badge-positive">100% Excel Verified</span>
+                <span class="kpi-subtext">Cumulative Clinical Volume</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Analytics Row 1: Annual Trajectory & Maternity Trends -->
+          <section class="analytics-grid-2col">
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Annual Patient Volume Trajectory (2019 – 2026)</h3>
+                  <p>Outpatient Visits (left axis) vs Inpatient Admissions (right axis)</p>
+                </div>
+              </div>
+              <div style="height: 320px; width: 100%;">
+                <canvas id="multiYearTrajectoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div class="chart-card-title">
+                  <h3>Maternity Deliveries & CS vs SVD Trend (2019 – 2026)</h3>
+                  <p>Longitudinal tracking across 7,915 deliveries (Sheet: BABIES TOTAL)</p>
+                </div>
+              </div>
+              <div style="height: 320px; width: 100%;">
+                <canvas id="multiYearDeliveriesChart"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Analytics Row 2: Top Departments Volume Contribution -->
+          <section class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Top Department Volume Drivers (8-Year Cumulative OPD)</h3>
+                <p>Volume ranking across all 13 outpatient services (514,964 visits total)</p>
+              </div>
+            </div>
+            <div style="height: 320px; width: 100%;">
+              <canvas id="multiYearDeptRankingChart"></canvas>
+            </div>
+          </section>
+
+          <!-- Multi-Year Outpatient Annual Table -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Multi-Year Outpatient Annual Register (2019 – 2026)</h3>
+                <p>Annual visits per specialty combining PATIENTS NUMBERS 2019-2024, 2025, and 2026</p>
+              </div>
+              <div class="chart-card-actions">
+                <span class="kpi-badge badge-positive" id="multiYearOPDTotalBadge">514,964 Total OPD Visits</span>
+              </div>
+            </div>
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" id="multiYearOPDTable">
+                <!-- Dynamically populated by app.js -->
+              </table>
+            </div>
+          </div>
+
+          <!-- Multi-Year Inpatient Annual Table -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-card-title">
+                <h3>Multi-Year Inpatient Annual Register (2019 – 2026)</h3>
+                <p>Annual admissions per ward combining PATIENTS NUMBERS 2019-2024, 2025, and 2026</p>
+              </div>
+              <div class="chart-card-actions">
+                <span class="kpi-badge badge-positive" id="multiYearIPDTotalBadge">22,279 Total IPD Admissions</span>
+              </div>
+            </div>
+            <div class="table-responsive-wrapper">
+              <table class="hospital-table" id="multiYearIPDTable">
+                <!-- Dynamically populated by app.js -->
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>
+          &copy; 2026 <strong>Dream Medical Center Hospital</strong>. Executive Performance Report.
+        </div>
+        <div class="footer-source">
+          <i class="fas fa-database"></i>
+          <span>Source File: <code id="footerSourceFileText">DMC_Patient_Statistics 2026 YTD.xlsx</code> · Verified
+            Accurate</span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- MODAL 1: EXCEL FILE UPLOAD (SheetJS) -->
+  <div class="modal-overlay" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="uploadModalTitle"><i class="fas fa-file-excel" style="color: #16A085;"></i> Import Hospital Excel File
+        </h3>
+        <button class="modal-close-btn" id="closeUploadModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 0.9rem;">
+          Upload any updated DMC hospital workbook. Supported files:
+          <code>DMC_Patient_Statistics 2026 YTD.xlsx</code>,
+          <code>PATIENTS STATISTICS - JAN TO AUG 2026.xlsx</code>,
+          <code>PATIENTS NUMBERS 2025.xlsx</code>, or
+          <code>PATIENTS NUMBERS 2019-2024.xlsx</code>.
+          The dashboard will auto-detect the file structure, recalculate all clinical statistics, and switch to the
+          relevant view.
+        </p>
+
+        <div class="dropzone-box" id="excelDropZone" onclick="document.getElementById('excelFileInput').click()">
+          <div class="dropzone-icon">
+            <i class="fas fa-cloud-arrow-up"></i>
+          </div>
+          <h4 style="margin-bottom: 6px;">Drag and drop your Excel file here</h4>
+          <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 14px;">Supports .xlsx, .xls, or .csv
+            formats</p>
+          <button type="button" class="btn btn-secondary">
+            <i class="fas fa-folder-open"></i> Browse Local Files
+          </button>
+          <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+        </div>
+
+        <div
+          style="margin-top: 20px; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-surface-alt); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+          <strong><i class="fas fa-check-circle" style="color: #16A085;"></i> Recognized Workbook Formats:</strong>
+          <ul style="margin: 6px 0 0 20px; line-height: 1.6;">
+            <li><strong>2026 YTD Workbook (New Format)</strong>: <code>Outpatient</code>, <code>Inpatient</code>,
+              <code>Babies</code>, <code>Deaths</code></li>
+            <li><strong>2026 Monthly Workbook (Legacy)</strong>: <code>OUT PATIENT PER DEPARTEMENT</code>,
+              <code>INPATIENT PER DEPARTEMENT</code>, <code>BABIES TOTAL</code>, <code>Death</code></li>
+            <li><strong>2025 12-Month Workbook</strong>: <code>OPD </code> (13 departments), <code>IP</code> (8 wards)
+            </li>
+            <li><strong>2019–2024 Longitudinal Workbook</strong>: <code>OPD</code> (annual 2019–2024), <code>IP</code>
+              (annual 2019–2024)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DEPARTMENT PERFORMANCE DRILLDOWN -->
+  <div class="modal-overlay" id="drilldownModal" role="dialog" aria-modal="true" aria-labelledby="drilldownModalTitle">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="drilldownModalTitle">Department Performance Drilldown</h3>
+        <button class="modal-close-btn" id="closeDrilldownModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="drilldownModalBody">
+        <!-- Dynamically rendered by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/insurer-data.js?v=20261113-1"></script>
+  <script src="js/data.js?v=20261113-1"></script>
+  <script src="js/excel-parser.js?v=20261113-1"></script>
+  <script src="js/charts.js?v=20261113-1"></script>
+  <script src="js/app.js?v=20261113-1"></script>
+
+</body>
+
+</html>

@@ -857,13 +857,13 @@ const ExcelDataParser = {
     const toast = document.createElement('div');
     toast.className = `dashboard-toast toast-${type}`;
     
-    let iconClass = 'fa-info-circle';
-    if (type === 'success') iconClass = 'fa-check-circle';
-    if (type === 'warning') iconClass = 'fa-exclamation-triangle';
-    if (type === 'danger') iconClass = 'fa-times-circle';
+    let iconClass = 'bx-info-circle';
+    if (type === 'success') iconClass = 'bx-check-circle';
+    if (type === 'warning') iconClass = 'bx-error';
+    if (type === 'danger') iconClass = 'bx-x-circle';
 
     toast.innerHTML = `
-      <i class="fas ${iconClass}"></i>
+      <i class="bx ${iconClass}" style="font-size: 1.2rem;"></i>
       <span class="toast-message">${message}</span>
       <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
     `;
