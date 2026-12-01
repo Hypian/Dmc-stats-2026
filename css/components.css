@@ -201,12 +201,6 @@
 }
 .alert-info i { color: var(--secondary); }
 
-[data-theme="dark"] .alert-info {
-  border-left-color: #B8ABA5;
-  background-color: rgba(255, 255, 255, 0.04);
-}
-[data-theme="dark"] .alert-info i { color: #CFC3BE; }
-
 .alert-content {
   display: flex;
   align-items: center;
@@ -608,7 +602,7 @@
 .legend-row:focus-visible {
   background-color: var(--primary-tint);
   border-color: transparent;
-  transform: translateX(2px);
+  transform: translateY(-1px);
 }
 
 .legend-row:active {
